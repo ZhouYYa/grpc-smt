@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package chat;
+
+// 聊天服务 - 使用双向流式 RPC (Bidirectional Streaming)
+// 客户端和服务端都可以在任何时候发送消息，实现真正的"互相对话"
+service ChatService {
+  // Chat: 接收一个消息流，返回一个消息流
+  // 双方都可以持续读取和写入，直到任一方关闭流
+  rpc Chat (stream ChatMessage) returns (stream ChatMessage);
+}
+
+// 聊天消息
+message ChatMessage {
+  string sender = 1;    // 发送者名称
+  string content = 2;   // 消息内容
+  string timestamp = 3; // 时间戳 (ISO 格式)
+}

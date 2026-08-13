@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package echo;
+
+// 高性能 Echo 服务
+// 用于基准测试：客户端发送消息，服务端原样返回，测量吞吐量和延迟
+service EchoService {
+  // Unary RPC：一元调用，适合测量单次请求延迟
+  rpc Echo(EchoRequest) returns (EchoResponse) {}
+
+  // 批量 RPC：客户端发送多个请求，服务端聚合返回
+  // 减少网络往返次数，适合高吞吐场景
+  rpc BatchEcho(BatchRequest) returns (BatchResponse) {}
+}
+
+message EchoRequest {
+  string message = 1;    // 消息内容
+  int64  timestamp = 2;  // 客户端时间戳（用于延迟计算）
+}
+
+message EchoResponse {
+  string message = 1;    // 原样返回的消息
+  int64  timestamp = 2;  // 原样返回的时间戳
+}
+
+message BatchRequest {
+  repeated EchoRequest items = 1;  // 批量请求列表
+}
+
+message BatchResponse {
+  repeated EchoResponse items = 1;  // 批量响应列表
+}

@@ -1,0 +1,14 @@
+# Build artifacts (contain absolute paths / usernames)
+build/
+build2/
+out/
+cmake-build-*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/

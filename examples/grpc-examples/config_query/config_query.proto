@@ -1,0 +1,92 @@
+// =============================================================================
+// config_query.proto - 配置查询与更新服务 (Unary 一元 RPC 示例)
+// =============================================================================
+// 本文件演示 gRPC 四种调用模式中的三种：
+//   1. GetConfig   —— Unary RPC（一元调用：请求-响应）
+//   2. SetConfig   —— Unary RPC（一元调用：请求-响应）
+//   3. ListConfigs —— Unary RPC（一元调用：请求-响应）
+//   4. WatchConfig —— Server Streaming RPC（服务端流式：一次请求，持续推送）
+//
+// 消息字段编号规则：1-15 占用 1 字节，频繁字段尽量用小编号以节省序列化体积。
+// =============================================================================
+
+syntax = "proto3";
+
+// 包名：生成的 C++ 代码会放在 namespace configquery 中，避免与其他示例冲突
+package configquery;
+
+// =========================================================================
+// 服务定义：ConfigService 配置中心服务
+// =========================================================================
+service ConfigService {
+  // GetConfig：查询单个配置项
+  //   Unary RPC：客户端发送一个 key，服务端返回该配置项的详情
+  rpc GetConfig(GetConfigRequest) returns (ConfigResponse);
+
+  // SetConfig：更新（或新增）一个配置项
+  //   Unary RPC：客户端发送 key-value，服务端写入后返回结果
+  rpc SetConfig(SetConfigRequest) returns (ConfigResponse);
+
+  // ListConfigs：列出所有配置项（可按前缀过滤）
+  //   Unary RPC：客户端发送前缀，服务端一次性返回匹配的全部配置
+  rpc ListConfigs(ListConfigsRequest) returns (ConfigListResponse);
+
+  // WatchConfig：监听配置变更（服务端流式）
+  //   Server Streaming：客户端发送一次监听请求，服务端持续推送变更通知
+  //   当客户端主动断开连接或服务端停止时，流结束
+  rpc WatchConfig(WatchRequest) returns (stream ConfigChange);
+}
+
+// =========================================================================
+// 消息定义
+// =========================================================================
+
+// 配置项：一个完整的键值对，附带描述和最后更新时间
+message ConfigItem {
+  string key         = 1;  // 配置键名，如 "server.port"
+  string value       = 2;  // 配置值，如 "8080"
+  string description = 3;  // 配置说明，便于理解该配置项用途
+  int64  updated_at  = 4;  // 最后更新时间（Unix 时间戳，秒）
+}
+
+// GetConfig 请求：只需指定要查询的 key
+message GetConfigRequest {
+  string key = 1;  // 要查询的配置键名
+}
+
+// SetConfig 请求：指定 key 和新 value
+message SetConfigRequest {
+  string key   = 1;  // 要设置/更新的配置键名
+  string value = 2;  // 新的配置值
+}
+
+// ConfigResponse：GetConfig / SetConfig 的统一响应
+message ConfigResponse {
+  bool       success = 1;  // 操作是否成功
+  string     message = 2;  // 结果描述（成功提示或错误原因）
+  ConfigItem item    = 3;  // 操作涉及的配置项（失败时可能为空）
+}
+
+// ListConfigs 请求：按前缀过滤，空前缀表示列出全部
+message ListConfigsRequest {
+  string prefix = 1;  // 键名前缀过滤条件，如 "server." 列出所有 server.* 配置
+}
+
+// ConfigListResponse：ListConfigs 的响应，包含多条配置
+message ConfigListResponse {
+  repeated ConfigItem items = 1;  // 匹配的配置项列表
+  int32               total = 2;  // 匹配的配置项总数
+}
+
+// WatchRequest：监听请求，可指定前缀只关注某些配置的变更
+message WatchRequest {
+  string prefix = 1;  // 只监听键名以此前缀开头的配置变更，空表示监听全部
+}
+
+// ConfigChange：一次配置变更通知（WatchConfig 流中的单个消息）
+message ConfigChange {
+  string key        = 1;  // 发生变更的配置键名
+  string old_value  = 2;  // 变更前的旧值
+  string new_value  = 3;  // 变更后的新值
+  int64  timestamp  = 4;  // 变更发生的时间戳（Unix 秒）
+}
