@@ -1,0 +1,12 @@
+prefix=D:/grpc-install
+exec_prefix=${prefix}
+libdir=D:/grpc-install/lib
+includedir=D:/grpc-install/include
+
+Name: absl_bad_optional_access
+Description: Abseil bad_optional_access library
+URL: https://abseil.io/
+Version: 20250512
+Requires:
+Libs: -L${libdir}  
+Cflags: -I${includedir}

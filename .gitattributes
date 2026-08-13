@@ -1,0 +1,4 @@
+grpc-install/lib/grpc.lib filter=lfs diff=lfs merge=lfs -text
+grpc-install/lib/grpc_unsecure.lib filter=lfs diff=lfs merge=lfs -text
+grpc-install/lib/libprotoc.lib filter=lfs diff=lfs merge=lfs -text
+grpc-install/lib/grpc_authorization_provider.lib filter=lfs diff=lfs merge=lfs -text
